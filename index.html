@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier Design System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE   everyday: a lively classroom workshop, tidy enough to project
+   IDEA    a design-system workbench, dressed in Agora DS's own tokens
+   PICTURE each station's working object: the flawed Agenda screen, the live token preview, the sorting board, the quiz card
+   COLOUR  white ground, violet-600 band, coral for finds; night: neutral-1000 ground, violet-900 band
+   TYPE    Inter 700/600/400, JetBrains Mono for code
+   LAYOUT  violet band with title and four stations; object left, panel right; phone: title, object, panel */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e13);--ink:light-dark(#1d1d24,#f8f8ff);--sub:light-dark(#5c5d64,#b9b9c2);--line:light-dark(#dcdce6,#34353d);--panel:light-dark(#f8f8ff,#17171e);--band:light-dark(#7c47eb,#371673);--brand:light-dark(#7c47eb,#b49cff);--on:light-dark(#fff,#0e0e13);--soft:light-dark(#edeafe,#24133f);--coral:light-dark(#c83908,#ff8f6b);--ok:light-dark(#17703f,#6ad6a0);--ko:light-dark(#b42318,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:#fff}
+.top h1{margin:0;font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+.top p{margin:12px 0 0;max-width:62ch;color:#f3efff}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.tabs a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid rgb(255 255 255/.6);color:#fff;text-decoration:none;font-weight:600}
+.tabs a:hover{background:rgb(255 255 255/.14)}
+.tabs a[aria-current=page]{background:#fff;color:#4b1fae;border-color:#fff}
+a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.tabs a:focus-visible{outline-color:#fff}
+.station{display:none}
+.station.on{display:block}
+h2{font-size:clamp(26px,3vw,36px);line-height:1.1;letter-spacing:-.02em;margin:0 0 8px}
+.lead{margin:0 0 24px;color:var(--sub);max-width:70ch}
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+button{font:inherit}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--brand);background:transparent;color:var(--brand);font-weight:600;cursor:pointer}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--brand);color:var(--on)}
+.btn.pri:hover{opacity:.9}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,2.5vw,28px)}
+.big{font-size:clamp(44px,6vw,64px);font-weight:700;line-height:1;margin:0 0 12px;letter-spacing:-.02em}
+.big span+span{font-size:.45em;color:var(--sub);font-weight:600}
+.side ol{padding-left:1.3em;margin:16px 0 0;display:grid;gap:10px}
+.good{color:var(--ok)}
+.bad{color:var(--ko)}
+.hint{color:var(--sub);font-size:14px;margin:0}
+/* écran Agenda volontairement incohérent (toujours en clair) */
+.phone{background:#e8e5f5;border-radius:28px;padding:clamp(10px,2vw,18px)}
+.screen{background:#fff;color:#1d1d24;border-radius:18px;padding:16px;display:grid;gap:14px;font-family:Inter,system-ui,sans-serif}
+.m-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.m-head strong{font-size:24px;letter-spacing:-.02em}
+.m-link{color:#7c47eb;font-weight:600;text-decoration:none}
+.m-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:480px){.m-cards{grid-template-columns:minmax(0,1fr)}}
+.m-card{border:1px solid #dcdce6;border-radius:16px;padding:16px;display:grid;gap:8px;align-content:start}
+.m-row{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.m-date{font-size:14px;color:#5c5d64;font-weight:500;white-space:nowrap}
+.m-chip{font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.m-chip.warn{background:#fff1cc;color:#6d4300}
+.m-chip.brand{background:#edeafe;color:#5a2fc0}
+.m-chip.danger{background:#fde8e7;color:#a5221a}
+.m-title{margin:0;font-size:18px;line-height:1.25;font-weight:600}
+.m-meta{margin:0;font-size:14px;color:#5c5d64}
+.m-btn{justify-self:start;min-height:40px;padding:0 18px;border:0;border-radius:999px;background:#7c47eb;color:#fff;font-weight:600;font-size:15px;cursor:pointer}
+.screen [data-bug]{cursor:pointer}
+.screen [data-bug="1"]{border-radius:3px}
+.screen [data-bug="2"]{background:#a970ff}
+.screen [data-bug="3"]{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:20px}
+.screen [data-bug="4"]{background:transparent;color:#c2410c;border:1.5px solid #c2410c;border-radius:4px}
+.screen [data-bug="5"]{font-size:11px;color:#b0b0b8}
+.screen [data-bug="6"]{color:#0000ee;text-decoration:underline;font-weight:400}
+.screen [data-bug="8"]{letter-spacing:.06em}
+.fixed [data-bug="1"]{border-radius:999px}
+.fixed [data-bug="2"]{background:#7c47eb}
+.fixed [data-bug="3"]{font-family:inherit;font-weight:600;font-size:18px}
+.fixed [data-bug="4"]{background:#fde8e7;color:#a5221a;border:0;border-radius:999px}
+.fixed [data-bug="5"]{font-size:14px;color:#5c5d64}
+.fixed [data-bug="6"]{color:#7c47eb;text-decoration:none;font-weight:600}
+.fixed [data-bug="8"]{letter-spacing:0}
+.screen .hit,.screen .rv{position:relative;outline:3px solid #c83908;outline-offset:3px}
+.screen .rv{outline-style:dashed}
+.screen .hit::after{content:attr(data-n);position:absolute;top:-14px;right:-14px;width:26px;height:26px;border-radius:50%;background:#c83908;color:#fff;font:700 13px/26px Inter,sans-serif;text-align:center;letter-spacing:0}
+.fixed .hit,.fixed .rv{outline:none}
+.fixed .hit::after{display:none}
+@media(prefers-reduced-motion:no-preference){.screen .hit::after{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.2)}to{transform:scale(1)}}}
+/* atelier tokens */
+.pv{--p-bg:#fff;--p-ink:#1d1d24;--p-sub:#5c5d64;--p-line:#dcdce6;--p-surf:#f3f1fb;background:var(--p-surf);color:var(--p-ink);border-radius:20px;padding:calc(var(--p-s)*3);font-size:var(--p-fs);display:grid;gap:calc(var(--p-s)*2)}
+.pv[data-pt=dark]{--p-bg:#17171e;--p-ink:#f8f8ff;--p-sub:#b9b9c2;--p-line:#34353d;--p-surf:#0e0e13}
+.pv-card{background:var(--p-bg);border:1px solid var(--p-line);border-radius:calc(var(--p-r)*1.5);overflow:hidden}
+.pv-img{height:clamp(110px,15vw,150px);background:radial-gradient(circle at 18% 125%,var(--p-brand) 0 40%,transparent 41%),radial-gradient(circle at 88% 8%,color-mix(in srgb,var(--p-brand) 55%,transparent) 0 26%,transparent 27%),color-mix(in srgb,var(--p-brand) 16%,var(--p-bg))}
+.pv-body{padding:calc(var(--p-s)*2);display:grid;gap:var(--p-s)}
+.pv-row{display:flex;flex-wrap:wrap;gap:var(--p-s);align-items:center;justify-content:space-between}
+.pv-chip{font-size:.8125em;font-weight:600;padding:calc(var(--p-s)*.4) calc(var(--p-s)*1.2);border-radius:var(--p-r);background:color-mix(in srgb,var(--p-brand) 16%,var(--p-bg));color:var(--p-text)}
+.pv-date{font-size:.875em;color:var(--p-sub)}
+.pv h3{margin:0;font-size:1.5em;line-height:1.2;letter-spacing:-.01em}
+.pv p{margin:0;color:var(--p-sub)}
+.pv-act{display:flex;flex-wrap:wrap;gap:var(--p-s)}
+.pv-b1,.pv-b2{min-height:max(36px,calc(var(--p-s)*5));padding:0 calc(var(--p-s)*2.25);border-radius:var(--p-r);font-weight:600;font-size:1em;cursor:pointer}
+.pv-b1{background:var(--p-brand);color:var(--p-on);border:0}
+.pv-b1:hover{background:var(--p-hover)}
+.pv-b2{background:transparent;color:var(--p-text);border:1.5px solid var(--p-text)}
+.pv-form{display:grid;gap:calc(var(--p-s)*.75)}
+.pv-form label{font-weight:600;font-size:.875em}
+.pv-in{display:flex;flex-wrap:wrap;gap:var(--p-s)}
+.pv-in input{flex:1 1 11em;min-height:max(40px,calc(var(--p-s)*5));padding:0 calc(var(--p-s)*1.5);border:1.5px solid var(--p-sub);border-radius:var(--p-r);background:var(--p-bg);color:var(--p-ink);font:inherit;font-size:16px}
+.ctl{display:grid;gap:14px}
+fieldset{border:0;margin:0;padding:0}
+legend,.ctl label{font-weight:600;display:flex;justify-content:space-between;gap:12px;padding:0}
+output{color:var(--sub);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.sw button,.sw label{width:44px;height:44px;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 1.5px var(--line);cursor:pointer;padding:0}
+.sw button[aria-checked=true]{box-shadow:0 0 0 3px var(--ink)}
+.sw label{display:grid;place-items:center;background:conic-gradient(#e6532a,#e3b100,#17a34a,#2563eb,#7c47eb,#e6532a);position:relative}
+.sw input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--brand)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;padding:3px;gap:3px;justify-self:start}
+.seg button{min-height:40px;padding:0 16px;border-radius:999px;border:0;background:transparent;color:var(--ink);font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--brand);color:var(--on)}
+.chain{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:stretch;margin:28px 0 16px}
+.lk{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:4px;background:var(--panel)}
+.lk b{font-size:14px;color:var(--sub)}
+.lk code{font:500 14px/1.4 "JetBrains Mono",ui-monospace,monospace;overflow-wrap:anywhere}
+.dot{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid var(--line)}
+.arr{align-self:center;font-size:22px;color:var(--brand)}
+@media(max-width:820px){.chain{grid-template-columns:minmax(0,1fr)}.arr{justify-self:center;transform:rotate(90deg)}}
+.code{border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
+.ctabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-bottom:1.5px solid var(--line);background:var(--panel)}
+.ctabs [data-ct]{min-height:40px;padding:0 14px;border-radius:10px;border:0;background:transparent;color:var(--ink);font:600 14px/1 "JetBrains Mono",ui-monospace,monospace;cursor:pointer}
+.ctabs [data-ct][aria-pressed=true]{background:var(--soft);color:var(--brand)}
+.ctabs .btn{margin-left:auto;min-height:40px}
+pre{margin:0;padding:16px;overflow-x:auto;font:14px/1.55 "JetBrains Mono",ui-monospace,monospace;max-height:340px}
+/* tri Atomic Design */
+.pool{display:flex;flex-wrap:wrap;gap:8px;padding:14px;border:2px dashed var(--line);border-radius:16px;min-height:76px;margin-bottom:16px;cursor:pointer}
+.it{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:500;cursor:pointer;text-align:left;line-height:1.3}
+.it.sel{border-color:var(--brand);background:var(--soft);box-shadow:0 0 0 2px var(--brand)}
+.it.ok{border-color:var(--ok)}
+.it.ko{border-color:var(--ko)}
+.it.ok::after{content:"juste";font-size:13px;font-weight:700;color:var(--ok)}
+.it.ko::after{content:"à revoir";font-size:13px;font-weight:700;color:var(--ko)}
+.zones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:820px){.zones{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.zones{grid-template-columns:minmax(0,1fr)}}
+.zone{border:1.5px solid var(--line);border-radius:16px;padding:12px;min-height:132px;background:var(--panel);display:flex;flex-direction:column;gap:8px;cursor:pointer}
+.zone.ready{border-color:var(--brand);background:var(--soft)}
+.zh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.zone h3{margin:0;font-size:18px}
+.zone .in{display:flex;flex-wrap:wrap;gap:6px}
+.place{min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--brand);background:var(--bg);color:var(--brand);font-weight:600;font-size:14px;cursor:pointer}
+.res{margin-top:20px}
+.res ul{padding-left:1.2em;display:grid;gap:8px}
+/* quiz */
+.qwrap{max-width:780px}
+.prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:18px}
+.prog i{display:block;height:100%;width:0;background:var(--brand);transition:width .3s}
+.qcard{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3vw,32px)}
+.qn{margin:0 0 8px;color:var(--sub);font-weight:600}
+.qcard h3{margin:0 0 18px;font-size:clamp(20px,2.4vw,26px);line-height:1.25;letter-spacing:-.01em}
+.opts{display:grid;gap:10px}
+.opt{min-height:52px;padding:10px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);text-align:left;cursor:pointer;font-weight:500}
+.opt:hover:not(:disabled){border-color:var(--brand)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}
+.opt.ko{border-color:var(--ko);background:color-mix(in srgb,var(--ko) 10%,var(--bg))}
+.fb{margin-top:18px}
+.fb p{margin:0 0 14px}
+.revw{padding-left:1.3em;display:grid;gap:12px}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em;overflow-wrap:anywhere}
+.foot{border-top:1px solid var(--line);background:var(--panel)}
+.foot h2{font-size:24px}
+.links{display:flex;flex-wrap:wrap;gap:10px 24px;padding:0;margin:8px 0 12px;list-style:none}
+.links a{color:var(--brand);font-weight:600}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <h1>Atelier Design System</h1>
+    <p>Quatre exercices pour la séance 1 du module Design System, BUT3 MMI : repérer les incohérences, régler des tokens, trier des composants, vérifier vos acquis.</p>
+    <nav class="tabs" aria-label="Exercices">
+      <a href="#chasse">Chasse aux incohérences</a>
+      <a href="#tokens">Atelier tokens</a>
+      <a href="#atomic">Tri Atomic Design</a>
+      <a href="#quiz">Quiz</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="station band" data-p="chasse"><div class="wrap">
+  <h2>Chasse aux incohérences</h2>
+  <p class="lead">Cet écran d’agenda a été construit sans design system. Touchez les huit éléments qui ne respectent pas les mêmes règles que les autres.</p>
+  <div class="grid2">
+    <div class="phone">
+      <div class="screen" id="screen">
+        <div class="m-head"><strong>Agenda</strong><a href="#chasse" class="m-link" data-bug="6">Voir tout</a></div>
+        <div class="m-cards">
+          <article class="m-card">
+            <div class="m-row"><span class="m-date">Mer. 13 janv.</span><span class="m-chip warn">Places limitées</span></div>
+            <h3 class="m-title">Atelier Figma : les variables</h3>
+            <p class="m-meta">Salle 214, 9 h</p>
+            <button type="button" class="m-btn">S’inscrire</button>
+          </article>
+          <article class="m-card">
+            <div class="m-row"><span class="m-date">Jeu. 21 janv.</span><span class="m-chip brand">Nouveau</span></div>
+            <h3 class="m-title" data-bug="3">Conférence : l’accessibilité</h3>
+            <p class="m-meta">Amphi B, 14 h</p>
+            <button type="button" class="m-btn" data-bug="1">S’inscrire</button>
+          </article>
+          <article class="m-card">
+            <div class="m-row"><span class="m-date" data-bug="7" data-fix="Ven. 12 févr.">12/02</span><span class="m-chip danger">Complet</span></div>
+            <h3 class="m-title">Hackathon tokens</h3>
+            <p class="m-meta" data-bug="5">Fablab, 10 h</p>
+            <button type="button" class="m-btn" data-bug="2">S’inscrire</button>
+          </article>
+          <article class="m-card">
+            <div class="m-row"><span class="m-date">Mer. 24 mars</span><span class="m-chip" data-bug="4">Complet</span></div>
+            <h3 class="m-title">Revue des packages npm</h3>
+            <p class="m-meta">Salle 214, 9 h</p>
+            <button type="button" class="m-btn" data-bug="8" data-fix="S’inscrire">S’INSCRIRE</button>
+          </article>
+        </div>
+      </div>
+    </div>
+    <aside class="side" aria-live="polite">
+      <p class="big"><span id="foundN">0</span><span> / 8 trouvées</span></p>
+      <p class="hint" id="huntMsg">Indice : regardez les couleurs, les angles, les polices, les formats et les libellés.</p>
+      <ol id="foundList"></ol>
+      <div class="actions">
+        <button type="button" class="btn pri" id="fixBtn" aria-pressed="false">Voir la version corrigée</button>
+        <button type="button" class="btn" id="reveal">Tout révéler</button>
+        <button type="button" class="btn" id="resetHunt">Recommencer</button>
+      </div>
+    </aside>
+  </div>
+</div></section>
+
+<section class="station band" data-p="tokens"><div class="wrap">
+  <h2>Atelier tokens</h2>
+  <p class="lead">Changez une valeur primitive : tout ce qui y fait référence suit, du token sémantique jusqu’au composant. Le code en bas se met à jour en même temps.</p>
+  <div class="grid2">
+    <div class="pv" id="pv">
+      <article class="pv-card">
+        <div class="pv-img" aria-hidden="true"></div>
+        <div class="pv-body">
+          <div class="pv-row"><span class="pv-chip">Nouveau</span><span class="pv-date">Mer. 13 janv., 9 h</span></div>
+          <h3>Design System : premiers pas</h3>
+          <p>Tokens, composants et documentation, de Figma jusqu’à npm.</p>
+          <div class="pv-act"><button type="button" class="pv-b1">S’inscrire</button><button type="button" class="pv-b2">Détails</button></div>
+        </div>
+      </article>
+      <form class="pv-form" id="pvForm">
+        <label for="pvMail">Recevoir un rappel par e-mail</label>
+        <div class="pv-in"><input id="pvMail" type="email" placeholder="prenom.nom@exemple.fr" autocomplete="off"><button type="submit" class="pv-b1">Me prévenir</button></div>
+      </form>
+    </div>
+    <div class="side ctl">
+      <fieldset><legend>Couleur de marque</legend>
+        <div class="sw" role="radiogroup" aria-label="Couleur de marque" id="sw">
+          <button type="button" role="radio" data-c="#7c47eb" aria-label="Violet Agora" style="background:#7c47eb"></button>
+          <button type="button" role="radio" data-c="#c83908" aria-label="Corail" style="background:#c83908"></button>
+          <button type="button" role="radio" data-c="#0f766e" aria-label="Sarcelle" style="background:#0f766e"></button>
+          <button type="button" role="radio" data-c="#2563eb" aria-label="Bleu" style="background:#2563eb"></button>
+          <button type="button" role="radio" data-c="#f2b705" aria-label="Jaune" style="background:#f2b705"></button>
+          <label title="Autre couleur"><input type="color" id="tkC" value="#7c47eb" aria-label="Autre couleur"></label>
+        </div>
+      </fieldset>
+      <label for="tkR">Arrondi <output id="oR" for="tkR"></output></label>
+      <input type="range" id="tkR" min="0" max="24" step="2">
+      <label for="tkS">Espacement de base <output id="oS" for="tkS"></output></label>
+      <input type="range" id="tkS" min="4" max="12" step="1">
+      <label for="tkF">Taille du texte <output id="oF" for="tkF"></output></label>
+      <input type="range" id="tkF" min="14" max="20" step="1">
+      <div class="seg" role="group" aria-label="Thème de l’aperçu"><button type="button" data-pt="light">Clair</button><button type="button" data-pt="dark">Sombre</button></div>
+      <p class="hint" id="tkK"></p>
+    </div>
+  </div>
+  <div class="chain" aria-label="Chaîne de références">
+    <div class="lk"><b>Primitive</b><code><span class="dot" id="chDot"></span><span id="chP"></span></code></div>
+    <span class="arr" aria-hidden="true">→</span>
+    <div class="lk"><b>Sémantique</b><code id="chS"></code></div>
+    <span class="arr" aria-hidden="true">→</span>
+    <div class="lk"><b>Composant</b><code>bouton principal, propriété background</code></div>
+  </div>
+  <div class="code">
+    <div class="ctabs"><button type="button" data-ct="json">tokens.json</button><button type="button" data-ct="css">tokens.css</button><button type="button" class="btn" id="copy">Copier</button></div>
+    <pre><code id="codeOut"></code></pre>
+  </div>
+</div></section>
+
+<section class="station band" data-p="atomic"><div class="wrap">
+  <h2>Tri Atomic Design</h2>
+  <p class="lead">Touchez un élément, puis la case où il va. Touchez un élément placé pour le déplacer, ou la zone en pointillés pour le remettre. Vérifiez quand tout est placé.</p>
+  <div class="pool" id="pool" aria-label="Éléments à trier"></div>
+  <div class="zones" id="zones"></div>
+  <div class="actions"><button type="button" class="btn pri" id="check">Vérifier</button><button type="button" class="btn" id="resetSort">Recommencer</button></div>
+  <div class="res" id="sortRes" aria-live="polite"></div>
+</div></section>
+
+<section class="station band" data-p="quiz"><div class="wrap qwrap">
+  <h2>Quiz</h2>
+  <p class="lead">Huit questions pour vérifier les notions de la séance avant de commencer le TP 1.</p>
+  <div class="prog" aria-hidden="true"><i id="qbar"></i></div>
+  <div class="qcard" id="qbox" aria-live="polite"></div>
+</div></section>
+</main>
+
+<footer class="band foot"><div class="wrap">
+  <h2>Pour la suite</h2>
+  <ul class="links">
+    <li><a href="https://github.com/jkhenkit/design-system-template">Template du TP sur GitHub</a></li>
+    <li><a href="https://www.figma.com/design/5c44d5hwQoM2AZDqHAXRkQ/Design-System">Maquette Figma d’Agora</a></li>
+    <li><a href="https://github.com/jkhenkit/design-system-template/blob/main/docs/preparation.md">Notice de préparation du poste</a></li>
+    <li><a href="https://elearning.univ-eiffel.fr/course/view.php?id=18419">Espace eLearning du module</a></li>
+  </ul>
+  <p class="hint">Cette page utilise les couleurs et la typographie d’Agora DS, le design system du TP.</p>
+</div></footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const BUGS={
+  1:["Angles du bouton","Ce bouton a des angles presque droits, les autres sont en pilule : un seul token de rayon doit s’appliquer."],
+  2:["Violet hors palette","#A970FF n’existe pas dans la palette, et le texte blanc tombe à 3,3:1 de contraste au lieu de 4,5:1."],
+  3:["Police hors système","Ce titre est en Georgia alors que le système ne prévoit qu’une famille : Inter."],
+  4:["Statut dessiné autrement","« Complet » a deux apparences : un statut doit toujours passer par le même composant Chip."],
+  5:["Texte hors échelle","11 px en gris pâle : la taille n’existe pas dans l’échelle typographique et le contraste est insuffisant."],
+  6:["Lien par défaut","Le bleu souligné du navigateur ignore les tokens de couleur de lien."],
+  7:["Format de date","« 12/02 » au lieu de « Ven. 12 févr. » : les règles de rédaction font aussi partie du système."],
+  8:["Casse du libellé","« S’INSCRIRE » en capitales : tous les libellés de bouton suivent la même règle d’écriture."]
+};
+const ZONES=[["tok","Tokens","les valeurs brutes"],["atom","Atomes","indivisibles"],["mol","Molécules","quelques atomes, une tâche"],["org","Organismes","une section autonome"],["tpl","Modèles","la structure, sans contenu"],["page","Pages","le modèle et son vrai contenu"]];
+const ITEMS=[
+  ["a1","Bouton","atom","Un bouton ne se découpe pas sans perdre son sens : c’est un atome."],
+  ["m1","Barre de recherche : libellé, champ et bouton","mol","Trois atomes qui accomplissent une tâche ensemble : une molécule."],
+  ["t1","Couleur violet-600","tok","Une valeur brute : c’est un token, plus petit qu’un atome. Les atomes l’utilisent."],
+  ["o1","En-tête du site : logo, menu, recherche","org","Plusieurs molécules et atomes forment une section autonome : un organisme."],
+  ["a2","Champ de saisie","atom","Un champ seul est un atome ; avec son libellé et son message d’aide, il devient une molécule."],
+  ["p1","Agenda de mars avec les vrais événements","page","Le modèle rempli de contenu réel : c’est une page, celle qu’on teste avec les utilisateurs."],
+  ["c1","Carte événement","mol|org","Molécule ou organisme selon sa richesse : les deux réponses sont acceptées. Atomic Design est un modèle mental, pas une loi."],
+  ["a3","Libellé","atom","Un libellé est un atome."],
+  ["t2","Espacement 1rem","tok","Encore une valeur brute : un token d’espacement."],
+  ["g1","Gabarit de la page Agenda, sans contenu","tpl","La disposition des organismes, avec des zones vides : c’est un modèle."],
+  ["a4","Icône","atom","Une icône est un atome."],
+  ["m2","Élément de menu : icône et libellé","mol","Deux atomes réunis pour une seule fonction : une molécule."],
+  ["o2","Liste d’événements avec ses filtres","org","Filtres et cartes forment une section autonome : un organisme."],
+  ["a5","Chip de statut","atom","Un chip est un atome, le composant Chip du TP 1."]
+];
+const IT=Object.fromEntries(ITEMS.map(([id,t,z,e])=>[id,{t,z,e}]));
+const Q=[
+  {q:"Qu’est-ce qui distingue un design system d’un simple UI kit ?",o:["Le nombre de composants dessinés","Il est forcément open source","Il réunit tokens, composants, code, documentation et règles de contribution, maintenus comme un produit","Il remplace l’équipe de design"],a:2,e:"Un UI kit n’est qu’une partie du système : le design system ajoute le code, la documentation, la gouvernance et les versions."},
+  {q:"Lequel de ces tokens est sémantique ?",o:["<code>--ds-color-violet-600</code>","<code>#7c47eb</code>","<code>--ds-spacing-100</code>","<code>--ds-color-background-brand</code>"],a:3,e:"Un token sémantique nomme un rôle, ici le fond de l’action principale, et pointe vers une primitive."},
+  {q:"Pour proposer un thème sombre, que modifie-t-on ?",o:["Les références des tokens sémantiques","Les valeurs des primitives","Le CSS de chaque composant","Rien : le navigateur inverse les couleurs"],a:0,e:"Les composants n’utilisent que des tokens sémantiques. Le thème sombre les fait pointer vers d’autres primitives, sans toucher aux composants."},
+  {q:"Dans Atomic Design, une barre de recherche (libellé, champ, bouton) est…",o:["un atome","une molécule","un organisme","un modèle"],a:1,e:"Quelques atomes qui accomplissent une tâche ensemble forment une molécule."},
+  {q:"Votre package est en 1.4.2. Vous renommez la prop <code>fullWidth</code> en <code>block</code>. Quelle version publiez-vous ?",o:["1.4.3","1.5.0","2.0.0","1.4.2, en remplaçant l’ancienne"],a:2,e:"Renommer une prop casse le code de ceux qui l’utilisent : c’est un changement majeur en SemVer. npm refuse de toute façon de republier un numéro existant."},
+  {q:"Sans réglage particulier, un package scopé comme <code>@pseudo/agora-ds</code> est publié…",o:["en public, comme les autres","sur GitHub Packages","nulle part : npm refuse les scopes","en privé, une option payante"],a:3,e:"Un package scopé est privé par défaut. Le template règle <code>publishConfig.access</code> sur <code>public</code> pour que la publication reste gratuite."},
+  {q:"Quel contraste minimal le niveau AA des WCAG exige-t-il pour un texte de taille normale ?",o:["4,5:1","3:1","7:1","2:1"],a:0,e:"4,5:1 pour le texte courant ; 3:1 suffit pour le grand texte et pour les éléments d’interface comme une bordure de champ."},
+  {q:"Pourquoi ne jamais supprimer le contour de focus d’un bouton sans le remplacer ?",o:["Pour de meilleures performances","Une personne qui navigue au clavier doit voir où elle se trouve","Storybook l’exige","Pour contourner un bug de Safari"],a:1,e:"Le focus visible est un critère WCAG (2.4.7). Le template l’affiche avec <code>:focus-visible</code>, au clavier seulement."}
+];
+const PAGES=["chasse","tokens","atomic","quiz"];
+const fp=s=>s.replace(/ ([?!:;»])/g," $1").replace(/« /g,"« ");
+const fixText=root=>{
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest("pre,code,script,style")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  for(let n=w.nextNode();n;n=w.nextNode()){const v=fp(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
+};
+const DEF=()=>({found:[],rev:false,fixed:false,sort:{},sel:null,checked:false,qi:0,qp:[],tk:{c:"#7c47eb",r:8,s:8,f:16,pt:"light"},ct:"json"});
+let S=DEF();
+
+const route=()=>{
+  const h=location.hash.slice(1),p=PAGES.includes(h)?h:"chasse";
+  $$(".station").forEach(s=>s.classList.toggle("on",s.dataset.p===p));
+  $$(".tabs a").forEach(a=>a.getAttribute("href")==="#"+p?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+};
+
+const renderHunt=()=>{
+  const scr=$("#screen");
+  scr.classList.toggle("fixed",S.fixed);
+  $$("[data-bug]",scr).forEach(el=>{
+    const id=+el.dataset.bug,k=S.found.indexOf(id);
+    el.classList.toggle("hit",k>-1);
+    el.classList.toggle("rv",S.rev&&k<0);
+    if(k>-1)el.dataset.n=k+1;else delete el.dataset.n;
+    if(el.dataset.fix){if(!el.dataset.orig)el.dataset.orig=el.textContent;el.textContent=S.fixed?el.dataset.fix:el.dataset.orig}
+  });
+  $("#foundN").textContent=S.found.length;
+  const rest=Object.keys(BUGS).map(Number).filter(n=>!S.found.includes(n));
+  const list=S.rev?[...S.found,...rest]:S.found;
+  $("#foundList").innerHTML=list.map(n=>`<li><strong>${BUGS[n][0]}</strong>${S.found.includes(n)?"":" (révélée)"}<br>${BUGS[n][1]}</li>`).join("");
+  $("#huntMsg").textContent=S.found.length===8?"Les huit sont trouvées. Chacune deviendra un token, un composant ou une règle de rédaction.":"Indice : regardez les couleurs, les angles, les polices, les formats et les libellés.";
+  const f=$("#fixBtn");f.setAttribute("aria-pressed",String(S.fixed));f.textContent=S.fixed?"Revenir à l’écran d’origine":"Voir la version corrigée";
+  fixText($(".side",$("[data-p=chasse]")));
+};
+
+const hx=h=>{h=h.replace("#","");if(h.length===3)h=[...h].map(c=>c+c).join("");const n=parseInt(h,16);return[n>>16&255,n>>8&255,n&255]};
+const toHex=a=>"#"+a.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,"0")).join("");
+const mix=(a,b,t)=>{const x=hx(a),y=hx(b);return toHex(x.map((v,i)=>v+(y[i]-v)*t))};
+const lum=h=>{const c=hx(h).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const ratio=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const rem=px=>`${+(px/16).toFixed(4)}rem`;
+const fr=n=>n.toFixed(1).replace(".",",");
+
+const renderTk=()=>{
+  const t=S.tk,dark=t.pt==="dark";
+  const c600=t.c,c700=mix(t.c,"#000000",.22),c300=mix(t.c,"#ffffff",.4),c200=mix(t.c,"#ffffff",.55);
+  const brand=dark?c300:c600,hover=dark?c200:c700,on=dark?"#0e0e13":"#ffffff";
+  const pv=$("#pv");
+  [["--p-brand",brand],["--p-hover",hover],["--p-on",on],["--p-text",brand],["--p-r",t.r+"px"],["--p-s",t.s+"px"],["--p-fs",t.f+"px"]].forEach(([k,v])=>pv.style.setProperty(k,v));
+  pv.dataset.pt=t.pt;
+  $("#tkR").value=t.r;$("#tkS").value=t.s;$("#tkF").value=t.f;$("#tkC").value=t.c;
+  $("#oR").textContent=`${t.r} px, ${rem(t.r)}`;$("#oS").textContent=`${t.s} px, ${rem(t.s)}`;$("#oF").textContent=`${t.f} px, ${rem(t.f)}`;
+  $$("#sw [data-c]").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.c===t.c)));
+  $$(".seg [data-pt]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.pt===t.pt)));
+  const k=ratio(on,brand);
+  $("#tkK").innerHTML=`Texte du bouton sur la couleur de marque : <b>${fr(k)}:1</b>, `+(k>=4.5?`<span class="good">conforme au niveau AA</span>.`:`<span class="bad">insuffisant, le niveau AA demande 4,5:1</span>.`);
+  $("#chDot").style.background=dark?c300:c600;
+  $("#chP").textContent=dark?`--ds-color-brand-300: ${c300}`:`--ds-color-brand-600: ${c600}`;
+  $("#chS").textContent=`--ds-color-background-brand${dark?" (thème sombre)":""}`;
+  const sp=[["050",1],["100",2],["150",3],["200",4]],fs=[["087",.875],["100",1],["150",1.5]];
+  const tok=(v,ty)=>`{ "$type": "${ty}", "$value": "${v}" }`;
+  const json=`{
+  "color": {
+    "brand": {
+      "300": ${tok(c300,"color")},
+      "600": ${tok(c600,"color")},
+      "700": ${tok(c700,"color")}
+    },
+    "background": {
+      "brand": ${tok("{color.brand.600}","color")},
+      "brand-hover": ${tok("{color.brand.700}","color")}
+    }
+  },
+  "radius": {
+    "100": ${tok(rem(t.r),"dimension")}
+  },
+  "spacing": {
+${sp.map(([n,m])=>`    "${n}": ${tok(rem(t.s*m),"dimension")}`).join(",\n")}
+  },
+  "font": {
+    "size": {
+${fs.map(([n,m])=>`      "${n}": ${tok(rem(t.f*m),"dimension")}`).join(",\n")}
+    }
+  }
+}`;
+  const css=`:root {
+  /* Primitives */
+  --ds-color-brand-300: ${c300};
+  --ds-color-brand-600: ${c600};
+  --ds-color-brand-700: ${c700};
+  --ds-radius-100: ${rem(t.r)};
+${sp.map(([n,m])=>`  --ds-spacing-${n}: ${rem(t.s*m)};`).join("\n")}
+${fs.map(([n,m])=>`  --ds-font-size-${n}: ${rem(t.f*m)};`).join("\n")}
+  /* Sémantiques */
+  --ds-color-background-brand: var(--ds-color-brand-600);
+  --ds-color-background-brand-hover: var(--ds-color-brand-700);
+}
+
+[data-theme='dark'] {
+  --ds-color-background-brand: var(--ds-color-brand-300);
+}`;
+  $("#codeOut").textContent=S.ct==="css"?css:json;
+  $$(".ctabs [data-ct]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ct===S.ct)));
+  fixText($("#tkK"));
+};
+
+const ok=id=>IT[id].z.split("|").includes(S.sort[id]);
+const chip=id=>{const c=["it"];if(S.sel===id)c.push("sel");if(S.checked&&S.sort[id])c.push(ok(id)?"ok":"ko");return`<button type="button" class="${c.join(" ")}" data-it="${id}" aria-pressed="${S.sel===id}">${IT[id].t}</button>`};
+const renderSort=()=>{
+  const ids=ITEMS.map(i=>i[0]);
+  const free=ids.filter(id=>!S.sort[id]);
+  $("#pool").innerHTML=free.length?free.map(chip).join(""):`<p class="hint">Tout est placé. Touchez « Vérifier ».</p>`;
+  $("#zones").innerHTML=ZONES.map(([z,n,h])=>`<section class="zone${S.sel?" ready":""}" data-z="${z}"><div class="zh"><h3>${n}</h3>${S.sel?`<button type="button" class="place" data-place="${z}">Placer ici</button>`:""}</div><p class="hint">${h}</p><div class="in">${ids.filter(id=>S.sort[id]===z).map(chip).join("")}</div></section>`).join("");
+  if(!S.checked){$("#sortRes").innerHTML="";return}
+  const good=ids.filter(ok).length,wrong=ids.filter(id=>S.sort[id]&&!ok(id)),left=free.length;
+  const note=ok("c1")?`<p>À savoir : ${IT.c1.e}</p>`:"";
+  $("#sortRes").innerHTML=`<p class="big"><span>${good}</span><span> / ${ids.length} bien placés</span></p>`+(wrong.length?`<ul>${wrong.map(id=>`<li><strong>${IT[id].t}</strong> : ${IT[id].e}</li>`).join("")}</ul>`:"")+(left?`<p>${left} élément${left>1?"s restent":" reste"} à placer.</p>`:"")+(good===ids.length?`<p class="good"><b>Parfait.</b></p>`:"")+note;
+  fixText($("[data-p=atomic]"));
+};
+
+const renderQuiz=()=>{
+  const n=Q.length,box=$("#qbox");
+  $("#qbar").style.width=`${Math.min(S.qi,n)/n*100}%`;
+  if(S.qi>=n){
+    const sc=Q.filter((q,i)=>S.qp[i]===q.a).length;
+    const msg=sc>=7?"Vous avez les bases pour attaquer le TP 1.":sc>=5?"Bien. Relisez les explications des questions manquées.":"Relisez les explications ci-dessous, puis recommencez.";
+    box.innerHTML=`<p class="qn">Résultat</p><h3>${sc} bonne${sc>1?"s":""} réponse${sc>1?"s":""} sur ${n}</h3><p>${msg}</p><ol class="revw">${Q.map((q,i)=>`<li><b class="${S.qp[i]===q.a?"good":"bad"}">${S.qp[i]===q.a?"Juste":"À revoir"}</b> ${q.q}<br>Réponse : ${q.o[q.a]}. ${q.e}</li>`).join("")}</ol><div class="actions"><button type="button" class="btn pri" id="qre">Recommencer</button></div>`;
+    fixText(box);
+    return;
+  }
+  const q=Q[S.qi],p=S.qp[S.qi],done=p!==undefined&&p!==null;
+  box.innerHTML=`<p class="qn">Question ${S.qi+1} sur ${n}</p><h3>${q.q}</h3><div class="opts">${q.o.map((o,i)=>`<button type="button" class="opt${done?(i===q.a?" ok":i===p?" ko":""):""}" data-o="${i}"${done?" disabled":""}>${o}</button>`).join("")}</div>`+(done?`<div class="fb"><p><b class="${p===q.a?"good":"bad"}">${p===q.a?"Bonne réponse.":"Pas tout à fait."}</b> ${q.e}</p><button type="button" class="btn pri" id="qnext">${S.qi+1<n?"Question suivante":"Voir le résultat"}</button></div>`:"");
+  fixText(box);
+};
+
+const bind=()=>{
+  addEventListener("hashchange",route);
+  const scr=$("#screen");
+  $$("[data-bug]",scr).forEach(el=>{if(el.tagName!=="BUTTON"&&el.tagName!=="A")el.tabIndex=0});
+  const find=el=>{if(!el||S.fixed)return;const id=+el.dataset.bug;if(!S.found.includes(id)){S.found.push(id);renderHunt()}};
+  scr.addEventListener("click",e=>{e.preventDefault();find(e.target.closest("[data-bug]"))});
+  scr.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset.bug){e.preventDefault();find(e.target)}});
+  $("#fixBtn").addEventListener("click",()=>{S.fixed=!S.fixed;renderHunt()});
+  $("#reveal").addEventListener("click",()=>{S.rev=true;renderHunt()});
+  $("#resetHunt").addEventListener("click",()=>{S.found=[];S.rev=false;S.fixed=false;renderHunt()});
+
+  $("#sw").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b){S.tk.c=b.dataset.c;renderTk()}});
+  $("#tkC").addEventListener("input",e=>{S.tk.c=e.target.value;renderTk()});
+  [["tkR","r"],["tkS","s"],["tkF","f"]].forEach(([id,k])=>$("#"+id).addEventListener("input",e=>{S.tk[k]=+e.target.value;renderTk()}));
+  $$(".seg [data-pt]").forEach(b=>b.addEventListener("click",()=>{S.tk.pt=b.dataset.pt;renderTk()}));
+  $$(".ctabs [data-ct]").forEach(b=>b.addEventListener("click",()=>{S.ct=b.dataset.ct;renderTk()}));
+  $("#pvForm").addEventListener("submit",e=>e.preventDefault());
+  $("#copy").addEventListener("click",async e=>{
+    const b=e.currentTarget;
+    try{await navigator.clipboard.writeText($("#codeOut").textContent);b.textContent="Copié"}catch(err){b.textContent="Sélectionnez le code"}
+    setTimeout(()=>{b.textContent="Copier"},1800);
+  });
+
+  $("[data-p=atomic]").addEventListener("click",e=>{
+    const it=e.target.closest("[data-it]"),pl=e.target.closest("[data-place]"),zone=e.target.closest("[data-z]"),pool=e.target.closest("#pool");
+    if(e.target.closest("#check")){S.checked=true;S.sel=null}
+    else if(e.target.closest("#resetSort")){S.sort={};S.sel=null;S.checked=false}
+    else if(it){S.sel=S.sel===it.dataset.it?null:it.dataset.it}
+    else if(S.sel&&(pl||zone)){S.sort[S.sel]=pl?pl.dataset.place:zone.dataset.z;S.sel=null;S.checked=false}
+    else if(S.sel&&pool){delete S.sort[S.sel];S.sel=null;S.checked=false}
+    else return;
+    renderSort();
+  });
+
+  $("#qbox").addEventListener("click",e=>{
+    const o=e.target.closest("[data-o]");
+    if(o&&!o.disabled){S.qp[S.qi]=+o.dataset.o;renderQuiz();$("#qnext")?.focus({preventScroll:true});return}
+    if(e.target.closest("#qnext")){S.qi++;renderQuiz();$("#qbox .opt, #qre")?.focus({preventScroll:true});return}
+    if(e.target.closest("#qre")){S.qi=0;S.qp=[];renderQuiz()}
+  });
+};
+
+const start=d=>{
+  const base=DEF();
+  S=Object.assign(base,d&&typeof d==="object"?d:{});
+  S.tk=Object.assign(DEF().tk,S.tk||{});
+  bind();route();renderHunt();renderTk();renderSort();renderQuiz();
+  fixText(document.body);
+};
+start({});
+}
+</script>
+</body>
+</html>
