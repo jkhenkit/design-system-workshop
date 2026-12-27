@@ -327,7 +327,7 @@ code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em;overflo
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const BUGS={
-  1:["Angles du bouton","Ce bouton a des angles presque droits, les autres sont en pilule : un seul token de rayon doit s’appliquer."],
+  1:["Angles du bouton","Ce bouton a des angles presque droits, les autres sont en pilule : un seul token d’arrondi doit s’appliquer."],
   2:["Violet hors palette","#A970FF n’existe pas dans la palette, et le texte blanc tombe à 3,3:1 de contraste au lieu de 4,5:1."],
   3:["Police hors système","Ce titre est en Georgia alors que le système ne prévoit qu’une famille : Inter."],
   4:["Statut dessiné autrement","« Complet » a deux apparences : un statut doit toujours passer par le même composant Chip."],
@@ -344,7 +344,7 @@ const ITEMS=[
   ["o1","En-tête du site : logo, menu, recherche","org","Plusieurs molécules et atomes forment une section autonome : un organisme."],
   ["a2","Champ de saisie","atom","Un champ seul est un atome ; avec son libellé et son message d’aide, il devient une molécule."],
   ["p1","Agenda de mars avec les vrais événements","page","Le modèle rempli de contenu réel : c’est une page, celle qu’on teste avec les utilisateurs."],
-  ["c1","Carte événement","mol|org","Molécule ou organisme selon sa richesse : les deux réponses sont acceptées. Atomic Design est un modèle mental, pas une loi."],
+  ["c1","Carte d’événement","mol|org","Molécule ou organisme selon sa richesse : les deux réponses sont acceptées. Atomic Design est un modèle mental, pas une loi."],
   ["a3","Libellé","atom","Un libellé est un atome."],
   ["t2","Espacement 1rem","tok","Encore une valeur brute : un token d’espacement."],
   ["g1","Gabarit de la page Agenda, sans contenu","tpl","La disposition des organismes, avec des zones vides : c’est un modèle."],
@@ -357,12 +357,12 @@ const IT=Object.fromEntries(ITEMS.map(([id,t,z,e])=>[id,{t,z,e}]));
 const Q=[
   {q:"Qu’est-ce qui distingue un design system d’un simple UI kit ?",o:["Le nombre de composants dessinés","Il est forcément open source","Il réunit tokens, composants, code, documentation et règles de contribution, maintenus comme un produit","Il remplace l’équipe de design"],a:2,e:"Un UI kit n’est qu’une partie du système : le design system ajoute le code, la documentation, la gouvernance et les versions."},
   {q:"Lequel de ces tokens est sémantique ?",o:["<code>--ds-color-violet-600</code>","<code>#7c47eb</code>","<code>--ds-spacing-100</code>","<code>--ds-color-background-brand</code>"],a:3,e:"Un token sémantique nomme un rôle, ici le fond de l’action principale, et pointe vers une primitive."},
-  {q:"Pour proposer un thème sombre, que modifie-t-on ?",o:["Les références des tokens sémantiques","Les valeurs des primitives","Le CSS de chaque composant","Rien : le navigateur inverse les couleurs"],a:0,e:"Les composants n’utilisent que des tokens sémantiques. Le thème sombre les fait pointer vers d’autres primitives, sans toucher aux composants."},
+  {q:"Pour proposer un thème sombre, que modifie-t-on ?",o:["Les références des tokens sémantiques","Les valeurs des primitives","Le CSS de chaque composant","Rien : le navigateur inverse les couleurs"],a:0,e:"Les composants n’utilisent que des couleurs sémantiques. Le thème sombre les fait pointer vers d’autres primitives, sans toucher aux composants."},
   {q:"Dans Atomic Design, une barre de recherche (libellé, champ, bouton) est…",o:["un atome","une molécule","un organisme","un modèle"],a:1,e:"Quelques atomes qui accomplissent une tâche ensemble forment une molécule."},
   {q:"Votre package est en 1.4.2. Vous renommez la prop <code>fullWidth</code> en <code>block</code>. Quelle version publiez-vous ?",o:["1.4.3","1.5.0","2.0.0","1.4.2, en remplaçant l’ancienne"],a:2,e:"Renommer une prop casse le code de ceux qui l’utilisent : c’est un changement majeur en SemVer. npm refuse de toute façon de republier un numéro existant."},
   {q:"Sans réglage particulier, un package scopé comme <code>@pseudo/agora-ds</code> est publié…",o:["en public, comme les autres","sur GitHub Packages","nulle part : npm refuse les scopes","en privé, une option payante"],a:3,e:"Un package scopé est privé par défaut. Le template règle <code>publishConfig.access</code> sur <code>public</code> pour que la publication reste gratuite."},
   {q:"Quel contraste minimal le niveau AA des WCAG exige-t-il pour un texte de taille normale ?",o:["4,5:1","3:1","7:1","2:1"],a:0,e:"4,5:1 pour le texte courant ; 3:1 suffit pour le grand texte et pour les éléments d’interface comme une bordure de champ."},
-  {q:"Pourquoi ne jamais supprimer le contour de focus d’un bouton sans le remplacer ?",o:["Pour de meilleures performances","Une personne qui navigue au clavier doit voir où elle se trouve","Storybook l’exige","Pour contourner un bug de Safari"],a:1,e:"Le focus visible est un critère WCAG (2.4.7). Le template l’affiche avec <code>:focus-visible</code>, au clavier seulement."}
+  {q:"Pourquoi ne jamais supprimer le contour de focus d’un bouton sans le remplacer ?",o:["Pour de meilleures performances","Une personne qui navigue au clavier doit voir où elle se trouve","Storybook l’exige","Pour contourner un bug de Safari"],a:1,e:"Le focus visible est un critère WCAG (2.4.7). Dans le TP, c’est à vous de l’afficher avec <code>:focus-visible</code>, au clavier seulement."}
 ];
 const PAGES=["chasse","tokens","atomic","quiz"];
 const fp=s=>s.replace(/ ([?!:;»])/g," $1").replace(/« /g,"« ");
