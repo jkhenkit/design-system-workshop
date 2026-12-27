@@ -1,7 +1,7 @@
 # Atelier Design System
 
-Les quatre exercices de la séance 1 du module Design System (BUT3 MMI, IUT de Champs-sur-Marne) :
-chasse aux incohérences, atelier tokens, tri Atomic Design et quiz.
+Les quatre exercices de la séance 1 du module Design System (BUT3 MMI, IUT de Marne-la-Vallée,
+Université Gustave Eiffel) : chasse aux incohérences, atelier tokens, tri Atomic Design et quiz.
 
 **Page en ligne : <https://jkhenkit.github.io/design-system-workshop/>**
 
